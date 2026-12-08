@@ -1,5 +1,7 @@
 # Absensi Digital SMA Trinitas Bandung — Demo GitHub Pages
 
+**Demo online:** <https://wjpjp.github.io/absensi-trinitas-prot/>
+
 Demo statis (tanpa server) dari aplikasi absensi sekolah berbasis GPS SMA Trinitas Bandung.
 Seluruh tampilan, alur login, absensi GPS, rekap, koreksi manual, notifikasi, laporan, dan
 panel admin berjalan di browser. Data disimpan di `localStorage`, jadi tidak butuh database,
