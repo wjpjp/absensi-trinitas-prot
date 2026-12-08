@@ -14,7 +14,7 @@
 (function () {
   'use strict';
 
-  const DATA_KEY = 'absensi-trinitas-demo-data-v2';
+  const DATA_KEY = 'absensi-trinitas-demo-data-v3';
   const SESSION_KEY = 'absensi-trinitas-demo-session-v1';
   const STAFF_CODE = 'DEMO-STAF-2026';
   const TZ = 'Asia/Jakarta';
@@ -25,7 +25,7 @@
     latitude: -6.9171146,
     longitude: 107.5916152,
     radiusM: 150,
-    startTime: '07:15',
+    startTime: '06:45',
     maxAccuracyM: 120
   };
 
@@ -306,7 +306,7 @@
 
   function emptyState() {
     return {
-      version: 2,
+      version: 3,
       settings: { ...DEFAULT_SETTINGS, updatedAt: nowIso() },
       users: [],
       attendance: [],
@@ -386,26 +386,20 @@
     };
   }
 
-  function pickStatus(random) {
-    const n = random();
-    if (n < 0.855) return 'hadir';
-    if (n < 0.935) return 'terlambat';
-    if (n < 0.962) return 'izin';
-    if (n < 0.985) return 'sakit';
-    return 'alpa';
-  }
-
   function timeForStatus(status, random) {
     if (status === 'hadir') {
-      const total = 6 * 60 + 35 + Math.floor(random() * 40);
+      const total = 6 * 60 + 10 + Math.floor(random() * 34); // 06:10–06:43
       return `${String(Math.floor(total / 60)).padStart(2, '0')}:${String(total % 60).padStart(2, '0')}:00`;
     }
     if (status === 'terlambat') {
-      const total = 7 * 60 + 16 + Math.floor(random() * 55);
+      const total = 6 * 60 + 46 + Math.floor(random() * 30); // 06:46–07:15
       return `${String(Math.floor(total / 60)).padStart(2, '0')}:${String(total % 60).padStart(2, '0')}:00`;
     }
     return null;
   }
+
+  /* Riwayat demo Lionel sengaja hanya berisi Hadir, Terlambat, Izin, dan Sakit. */
+  const DEMO_HISTORY = ['hadir', 'terlambat', 'hadir', 'terlambat', 'izin', 'sakit'];
 
   function seedDemoData() {
     const data = emptyState();
@@ -438,34 +432,27 @@
 
     const mainStudent = students.find((student) => student.nis === '261001');
     const pastDays = schoolDays.filter((date) => date < today);
+    const historyDays = pastDays.slice(-DEMO_HISTORY.length);
 
-    for (const date of pastDays) {
-      for (const student of students) {
-        let status = pickStatus(random);
-        if (student.id === mainStudent.id) {
-          const recentIndex = pastDays.indexOf(date);
-          if (recentIndex >= pastDays.length - 5) {
-            status = ['hadir', 'terlambat', 'hadir', 'terlambat', 'terlambat'][recentIndex - (pastDays.length - 5)];
-          }
-        }
-        const time = timeForStatus(status, random);
-        const manual = !time;
-        addAttendance(data, {
-          userId: student.id,
-          date,
-          time,
-          status,
-          lat: manual ? null : data.settings.latitude,
-          lng: manual ? null : data.settings.longitude,
-          distance: manual ? null : Math.round((8 + random() * 120) * 10) / 10,
-          accuracy: manual ? null : Math.round((5 + random() * 25) * 10) / 10,
-          method: manual ? 'manual' : 'gps',
-          note: manual ? 'Data demo' : null,
-          createdAt: now,
-          updatedAt: now
-        });
-      }
-    }
+    historyDays.forEach((date, index) => {
+      const status = DEMO_HISTORY[index];
+      const time = timeForStatus(status, random);
+      const manual = !time;
+      addAttendance(data, {
+        userId: mainStudent.id,
+        date,
+        time,
+        status,
+        lat: manual ? null : data.settings.latitude,
+        lng: manual ? null : data.settings.longitude,
+        distance: manual ? null : Math.round((8 + random() * 120) * 10) / 10,
+        accuracy: manual ? null : Math.round((5 + random() * 25) * 10) / 10,
+        method: manual ? 'manual' : 'gps',
+        note: manual ? (status === 'izin' ? 'Acara keluarga (data demo)' : 'Sakit (data demo)') : null,
+        createdAt: now,
+        updatedAt: now
+      });
+    });
 
     // Hari ini sengaja dibiarkan kosong agar alur absen GPS dan izin/sakit dapat dicoba.
 
@@ -512,13 +499,14 @@
   }
 
   function loadState() {
-    // Data demo versi lama (24 siswa contoh) tidak dipakai lagi.
+    // Data demo versi lama tidak dipakai lagi (v1: 24 siswa contoh, v2: riwayat penuh).
     store.remove('absensi-trinitas-demo-data-v1');
+    store.remove('absensi-trinitas-demo-data-v2');
     const raw = store.get(DATA_KEY);
     if (!raw) return null;
     try {
       const data = JSON.parse(raw);
-      if (!data || data.version !== 2 || !Array.isArray(data.users) || !data.settings) return null;
+      if (!data || data.version !== 3 || !Array.isArray(data.users) || !data.settings) return null;
       if (!Array.isArray(data.absenceRequests)) data.absenceRequests = [];
       return data;
     } catch {

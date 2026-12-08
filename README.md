@@ -100,8 +100,9 @@ tiga staf (wali XII-4, guru, BK), dan satu admin. Tidak ada siswa fiktif tambaha
 memenuhi tabel — semua daftar dan rekap mencerminkan satu siswa tersebut.
 
 Absensi hari ini sengaja dikosongkan agar alur GPS check-in dan pengajuan Izin/Sakit bisa
-langsung dicoba. Riwayat 15 hari sebelumnya sudah terisi untuk contoh rekap, pembinaan,
-dan laporan.
+langsung dicoba. Riwayat Lionel hanya berisi beberapa hari terakhir dengan status
+**Hadir, Terlambat, Izin, dan Sakit** (tanpa Alpa) sebagai contoh rekap, pembinaan, dan
+laporan. Jam masuk sekolah diatur pukul **06:45**.
 
 ---
 
@@ -146,8 +147,9 @@ Demo ini menampilkan koordinat perangkat dan menolak akurasi **0 m** karena bias
 berasal dari lokasi simulasi. Bila kamu pernah mengikuti panduan DevTools di atas,
 matikan **Custom location/Sensors** lalu muat ulang halaman. Pastikan juga:
 
-1. Kamu memakai data demo versi terbaru. Kunci data sekarang `...-demo-data-v2`; data lama
-   `...-demo-data-v1` (24 siswa contoh dengan absensi hari ini) otomatis dihapus.
+1. Kamu memakai data demo versi terbaru. Kunci data sekarang `...-demo-data-v3`; data lama
+   `...-demo-data-v1` (24 siswa contoh dengan absensi hari ini) dan `...-demo-data-v2`
+   otomatis dihapus.
 2. Tombol **Reset data** sudah ditekan, sehingga daftar hanya berisi **satu siswa** dan
    absensi hari ini kosong.
 3. Koordinat di panel “Koordinat dari perangkat” bukan titik sekolah. Jika koordinat
